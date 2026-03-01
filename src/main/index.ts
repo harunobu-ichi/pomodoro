@@ -1,39 +1,180 @@
-import { app, BrowserWindow, shell } from 'electron'
+// メインプロセスエントリ: ウィンドウ管理・IPCハンドラー登録
+
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
+import { PomodoroTimer } from './timer'
+import { getSettings, saveSettings, validateSettings } from './store'
+import type { TimerState } from '../shared/types'
+
+let mainWindow: BrowserWindow | null = null
+let settingsWindow: BrowserWindow | null = null
+
+// タイマー状態を全ウィンドウへブロードキャスト
+function broadcastTimerState(state: TimerState): void {
+  const windows = BrowserWindow.getAllWindows()
+  for (const win of windows) {
+    if (!win.isDestroyed()) {
+      win.webContents.send('timer:state-updated', state)
+    }
+  }
+  // メニューバーのタイトル更新（tray.tsで実装予定）
+}
+
+const timer = new PomodoroTimer(
+  (state) => broadcastTimerState(state),
+  () => {
+    // セッション完了時の通知はT28（Phase 5）で実装
+  }
+)
 
 function createMainWindow(): void {
-  const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
+  mainWindow = new BrowserWindow({
+    width: 320,
+    height: 520,
     show: false,
+    resizable: false,
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
+      contextIsolation: true,
+      nodeIntegration: false,
     },
   })
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.show()
+    mainWindow?.show()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    // https/http のみ外部ブラウザで開く（file://, ftp:// 等は拒否）
+    if (details.url.startsWith('https://') || details.url.startsWith('http://')) {
+      shell.openExternal(details.url)
+    }
     return { action: 'deny' }
   })
 
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/main_window`)
+    mainWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/main-window/index.html`)
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/main_window.html'))
   }
 }
 
+function createSettingsWindow(): void {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.focus()
+    return
+  }
+
+  settingsWindow = new BrowserWindow({
+    width: 400,
+    height: 480,
+    show: false,
+    resizable: false,
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  })
+
+  settingsWindow.on('ready-to-show', () => {
+    settingsWindow?.show()
+  })
+
+  settingsWindow.on('closed', () => {
+    settingsWindow = null
+  })
+
+  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+    settingsWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/settings/index.html`)
+  } else {
+    settingsWindow.loadFile(join(__dirname, '../renderer/settings.html'))
+  }
+}
+
+function registerIpcHandlers(): void {
+  // タイマー操作（レンダラー → メイン）
+  ipcMain.handle('timer:start', () => {
+    timer.start()
+    return timer.getState()
+  })
+
+  ipcMain.handle('timer:pause', () => {
+    timer.pause()
+    return timer.getState()
+  })
+
+  ipcMain.handle('timer:resume', () => {
+    timer.resume()
+    return timer.getState()
+  })
+
+  ipcMain.handle('timer:reset', () => {
+    timer.reset()
+    return timer.getState()
+  })
+
+  ipcMain.handle('timer:skip', () => {
+    timer.skip()
+    return timer.getState()
+  })
+
+  // タイマー状態の取得
+  ipcMain.handle('timer:get-state', () => {
+    return timer.getState()
+  })
+
+  // 設定操作
+  ipcMain.handle('settings:get', () => {
+    return getSettings()
+  })
+
+  ipcMain.handle('settings:save', (_event, settings) => {
+    const validated = validateSettings(settings)
+    if (!validated) {
+      throw new Error('Invalid settings: バリデーション失敗')
+    }
+    saveSettings(validated)
+    timer.applySettings()
+    // 設定変更を全ウィンドウへ通知
+    const windows = BrowserWindow.getAllWindows()
+    for (const win of windows) {
+      if (!win.isDestroyed()) {
+        win.webContents.send('settings:updated', getSettings())
+      }
+    }
+    return getSettings()
+  })
+
+  // ウィンドウ操作
+  ipcMain.handle('window:open-settings', () => {
+    createSettingsWindow()
+  })
+
+  ipcMain.handle('window:open-main', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show()
+      mainWindow.focus()
+    } else {
+      createMainWindow()
+    }
+  })
+}
+
 app.whenReady().then(() => {
+  registerIpcHandlers()
   createMainWindow()
 
-  app.on('activate', function () {
+  app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
   })
 })
