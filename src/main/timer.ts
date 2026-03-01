@@ -78,6 +78,20 @@ export class PomodoroTimer {
     }
   }
 
+  // モードを手動切り替え（現在のタイマーをリセットして指定モードのidleに移行）
+  setMode(mode: TimerMode): void {
+    this.clearInterval()
+    const settings = getSettings()
+    this.state = {
+      ...this.state,
+      mode,
+      status: 'idle',
+      remaining: this.getDurationForMode(mode) * 60,
+      totalSessions: settings.sessionsUntilLongBreak,
+    }
+    this.emit()
+  }
+
   // 設定変更後に現在のモードの残り時間を再計算する（idle時のみ適用）
   applySettings(): void {
     const settings = getSettings()
