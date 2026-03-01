@@ -4,13 +4,23 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { PomodoroTimer } from './timer'
-import { getSettings, saveSettings, validateSettings } from './store'
-import type { TimerState } from '../shared/types'
+import { getSettings, saveSettings, validateSettings, getStats } from './store'
+import type { TimerState, TimerMode } from '../shared/types'
 
 let mainWindow: BrowserWindow | null = null
 let settingsWindow: BrowserWindow | null = null
 
 // タイマー状態を全ウィンドウへブロードキャスト
+function broadcastStats(): void {
+  const stats = getStats()
+  const windows = BrowserWindow.getAllWindows()
+  for (const win of windows) {
+    if (!win.isDestroyed()) {
+      win.webContents.send('stats:updated', stats)
+    }
+  }
+}
+
 function broadcastTimerState(state: TimerState): void {
   const windows = BrowserWindow.getAllWindows()
   for (const win of windows) {
@@ -24,7 +34,9 @@ function broadcastTimerState(state: TimerState): void {
 const timer = new PomodoroTimer(
   (state) => broadcastTimerState(state),
   () => {
-    // セッション完了時の通知はT28（Phase 5）で実装
+    // 統計をブロードキャスト（セッション完了時）
+    broadcastStats()
+    // デスクトップ通知はT28（Phase 5）で実装
   }
 )
 
@@ -131,6 +143,21 @@ function registerIpcHandlers(): void {
   // タイマー状態の取得
   ipcMain.handle('timer:get-state', () => {
     return timer.getState()
+  })
+
+  // モード手動切り替え
+  ipcMain.handle('timer:set-mode', (_event, mode: unknown) => {
+    const VALID_MODES: TimerMode[] = ['focus', 'short-break', 'long-break']
+    if (!VALID_MODES.includes(mode as TimerMode)) {
+      throw new Error(`不正なモード: ${mode}`)
+    }
+    timer.setMode(mode as TimerMode)
+    return timer.getState()
+  })
+
+  // 統計取得
+  ipcMain.handle('stats:get', () => {
+    return getStats()
   })
 
   // 設定操作
