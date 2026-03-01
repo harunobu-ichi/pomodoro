@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@keyframes dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--dot-pulse-color, rgba(224, 90, 43, 0.4)); }
+  50% { box-shadow: 0 0 0 4px transparent; }
+}
+
 @theme {
   --color-bg: #0e0e0e;
   --color-surface: #181818;

@@ -11,6 +11,10 @@ const api = {
   timerReset: () => ipcRenderer.invoke('timer:reset'),
   timerSkip: () => ipcRenderer.invoke('timer:skip'),
   timerGetState: () => ipcRenderer.invoke('timer:get-state'),
+  timerSetMode: (mode: string) => ipcRenderer.invoke('timer:set-mode', mode),
+
+  // 統計
+  statsGet: () => ipcRenderer.invoke('stats:get'),
 
   // 設定
   settingsGet: () => ipcRenderer.invoke('settings:get'),
@@ -32,6 +36,11 @@ const api = {
       callback(settings)
     ipcRenderer.on('settings:updated', handler)
     return () => ipcRenderer.removeListener('settings:updated', handler)
+  },
+  onStatsUpdated: (callback: (stats: unknown) => void): (() => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, stats: unknown): void => callback(stats)
+    ipcRenderer.on('stats:updated', handler)
+    return () => ipcRenderer.removeListener('stats:updated', handler)
   },
 }
 
