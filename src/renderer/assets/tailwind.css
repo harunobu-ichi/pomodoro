@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0e0e0e;
+  --color-surface: #181818;
+  --color-surface2: #1f1f1f;
+  --color-border: #2a2a2a;
+  --color-text-base: #e8e4dc;
+  --color-muted: #6b6760;
+  --color-accent: #e05a2b;
+  --color-break: #2b7ae0;
+
+  --font-mono: 'DM Mono', monospace;
+  --font-mincho: 'Shippori Mincho', serif;
+}

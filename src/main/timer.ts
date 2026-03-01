@@ -1,0 +1,2 @@
+// TODO: タイマーロジック（setIntervalベース）
+export {}
