@@ -16,11 +16,13 @@
 git diff develop...HEAD --name-only
 ```
 
+変更がまだコミットされていない場合は `git status --short` の出力も合わせて確認する。
+
 ファイルが多い場合はセキュリティリスクの高いカテゴリを優先する:
-- API ルート (`app/api/**`)
-- 認証・認可処理 (`lib/**`)
-- フォーム・入力処理を含むコンポーネント
-- 設定ファイル (`next.config.ts`, `.env*` など)
+- IPCハンドラー (`src/main/index.ts`)
+- preloadスクリプト (`src/preload/`)
+- storeアクセス (`src/main/store.ts`)
+- ウィンドウ生成コード（`BrowserWindow` のオプション）
 
 ### 2. ファイルを読み込んでレビュー
 
@@ -30,21 +32,21 @@ git diff develop...HEAD --name-only
 
 | カテゴリ | チェック内容 |
 |---|---|
-| **XSS** | `dangerouslySetInnerHTML` の使用、ユーザー入力の未エスケープ表示 |
-| **インジェクション** | SQLインジェクション、コマンドインジェクション、SSRF |
-| **入力バリデーション** | クエリパラメータ・リクエストボディの型・形式・長さチェック |
-| **秘密情報漏洩** | クライアントへのAPIキー・シークレット露出、`server-only` の未使用 |
-| **エラー情報漏洩** | スタックトレース・内部パス・詳細エラーのクライアント表示 |
-| **認証・認可** | 保護すべきエンドポイントへの未認証アクセス |
-| **CSRF** | 状態変更を伴うエンドポイントでのCSRFトークン不備 |
+| **IPCバリデーション** | `ipcMain.handle` で受け取る引数にランタイムバリデーションがあるか |
+| **XSS** | レンダラーで `dangerouslySetInnerHTML` を使用していないか、ユーザー入力を未エスケープで表示していないか |
+| **プロトコル検証** | `shell.openExternal` に渡す URL が `https://` / `http://` に限定されているか |
+| **BrowserWindow設定** | `contextIsolation: true`・`nodeIntegration: false` が明示されているか |
+| **preload API** | `contextBridge` でホワイトリスト化された API のみ公開しているか（`ipcRenderer` を直接公開していないか） |
+| **秘密情報漏洩** | APIキー・シークレット等がハードコードされていないか |
+| **エラー情報漏洩** | スタックトレース・内部パス等が IPC レスポンスでレンダラーに返っていないか |
 | **依存関係** | `package.json` の既知脆弱性のある依存パッケージ |
-| **環境変数** | `.env` ファイルの Git 管理状態（`git check-ignore` で確認） |
 
 #### このプロジェクト固有のチェック
 
-- `lib/twitch.ts` を import しているクライアントコンポーネントがないか（`server-only` バイパス）
-- Twitch APIへのリクエストでユーザー入力が無検証で渡されていないか
-- Route Handler のクエリパラメータに数値・形式バリデーションがあるか
+- `sandbox: false` を使用している場合、その理由が妥当か（`@electron-toolkit/preload` の利用など）
+- `settings:save` 等の IPC ハンドラーで `validateSettings()` を通しているか
+- `electron-store` への書き込みがすべてバリデーション済みの値のみか
+- `src/main/` のコードがレンダラーからインポートされていないか（プロセス境界の混在）
 
 ### 3. 結果を重要度別に報告
 
@@ -82,8 +84,8 @@ git diff develop...HEAD --name-only
 修正を実施した場合は以下を実行する:
 
 ```bash
-pnpm test   # テストが通ることを確認
-pnpm build  # ビルドエラーがないことを確認
+pnpm typecheck  # 型エラーがないことを確認
+pnpm lint       # lintエラーがないことを確認
 ```
 
 ### 6. 完了報告
