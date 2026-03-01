@@ -24,6 +24,9 @@ const api = {
   openSettings: () => ipcRenderer.invoke('window:open-settings'),
   openMain: () => ipcRenderer.invoke('window:open-main'),
 
+  // アプリ終了
+  appQuit: () => ipcRenderer.invoke('app:quit'),
+
   // イベントリスナー（メイン → レンダラー）
   onTimerStateUpdated: (callback: (state: unknown) => void): (() => void) => {
     const handler = (_event: Electron.IpcRendererEvent, state: unknown): void => callback(state)
