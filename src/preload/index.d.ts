@@ -1,8 +1,33 @@
+// preload APIの型定義
+
 import { ElectronAPI } from '@electron-toolkit/preload'
+import type { TimerState, Settings } from '../shared/types'
+
+interface Api {
+  // タイマー操作
+  timerStart: () => Promise<TimerState>
+  timerPause: () => Promise<TimerState>
+  timerResume: () => Promise<TimerState>
+  timerReset: () => Promise<TimerState>
+  timerSkip: () => Promise<TimerState>
+  timerGetState: () => Promise<TimerState>
+
+  // 設定
+  settingsGet: () => Promise<Settings>
+  settingsSave: (settings: Settings) => Promise<Settings>
+
+  // ウィンドウ操作
+  openSettings: () => Promise<void>
+  openMain: () => Promise<void>
+
+  // イベントリスナー
+  onTimerStateUpdated: (callback: (state: TimerState) => void) => () => void
+  onSettingsUpdated: (callback: (settings: Settings) => void) => () => void
+}
 
 declare global {
   interface Window {
     electron: ElectronAPI
-    api: Record<string, unknown>
+    api: Api
   }
 }

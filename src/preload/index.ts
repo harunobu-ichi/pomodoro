@@ -1,11 +1,44 @@
-import { contextBridge } from 'electron'
+// preload: レンダラーにIPC APIを公開する
+
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-// カスタムAPIをレンダラーに公開
+const api = {
+  // タイマー操作
+  timerStart: () => ipcRenderer.invoke('timer:start'),
+  timerPause: () => ipcRenderer.invoke('timer:pause'),
+  timerResume: () => ipcRenderer.invoke('timer:resume'),
+  timerReset: () => ipcRenderer.invoke('timer:reset'),
+  timerSkip: () => ipcRenderer.invoke('timer:skip'),
+  timerGetState: () => ipcRenderer.invoke('timer:get-state'),
+
+  // 設定
+  settingsGet: () => ipcRenderer.invoke('settings:get'),
+  settingsSave: (settings: unknown) => ipcRenderer.invoke('settings:save', settings),
+
+  // ウィンドウ操作
+  openSettings: () => ipcRenderer.invoke('window:open-settings'),
+  openMain: () => ipcRenderer.invoke('window:open-main'),
+
+  // イベントリスナー（メイン → レンダラー）
+  onTimerStateUpdated: (callback: (state: unknown) => void): (() => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: unknown): void => callback(state)
+    ipcRenderer.on('timer:state-updated', handler)
+    // クリーンアップ関数を返す
+    return () => ipcRenderer.removeListener('timer:state-updated', handler)
+  },
+  onSettingsUpdated: (callback: (settings: unknown) => void): (() => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, settings: unknown): void =>
+      callback(settings)
+    ipcRenderer.on('settings:updated', handler)
+    return () => ipcRenderer.removeListener('settings:updated', handler)
+  },
+}
+
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', {})
+    contextBridge.exposeInMainWorld('api', api)
   } catch (error) {
     console.error(error)
   }
@@ -13,5 +46,5 @@ if (process.contextIsolated) {
   // @ts-ignore: contextIsolation無効時のフォールバック
   window.electron = electronAPI
   // @ts-ignore: contextIsolation無効時のフォールバック
-  window.api = {}
+  window.api = api
 }

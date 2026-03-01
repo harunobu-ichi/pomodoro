@@ -11,11 +11,11 @@
 
 | ID | タスク | 依存 | 状態 |
 |----|--------|------|------|
-| T01 | electron-vite + React + TypeScript プロジェクト初期化 | — | `[ ]` |
-| T02 | Tailwind CSS 導入・カスタムテーマ設定（カラー変数・フォント） | T01 | `[ ]` |
-| T03 | ESLint / Prettier 設定 | T01 | `[ ]` |
-| T04 | マルチウィンドウ用ディレクトリ構成・エントリポイント作成 | T01 | `[ ]` |
-| T05 | electron-builder macOS向けビルド設定 | T01 | `[ ]` |
+| T01 | electron-vite + React + TypeScript プロジェクト初期化 | — | `[x]` |
+| T02 | Tailwind CSS 導入・カスタムテーマ設定（カラー変数・フォント） | T01 | `[x]` |
+| T03 | ESLint / Prettier 設定 | T01 | `[x]` |
+| T04 | マルチウィンドウ用ディレクトリ構成・エントリポイント作成 | T01 | `[x]` |
+| T05 | electron-builder macOS向けビルド設定 | T01 | `[x]` |
 
 ### T01 詳細
 electron-vite の公式テンプレート（`react-ts`）でプロジェクト初期化。
@@ -65,10 +65,10 @@ resources/
 
 | ID | タスク | 依存 | 状態 |
 |----|--------|------|------|
-| T06 | 共通型定義 (`src/shared/types.ts`) | T04 | `[ ]` |
-| T07 | electron-store 設定スキーマ実装 (`src/main/store.ts`) | T06 | `[ ]` |
-| T08 | メインプロセス タイマーロジック (`src/main/timer.ts`) | T06 | `[ ]` |
-| T09 | IPC チャンネル定義・ハンドラー登録 (`src/main/index.ts`) | T07, T08 | `[ ]` |
+| T06 | 共通型定義 (`src/shared/types.ts`) | T04 | `[x]` |
+| T07 | electron-store 設定スキーマ実装 (`src/main/store.ts`) | T06 | `[x]` |
+| T08 | メインプロセス タイマーロジック (`src/main/timer.ts`) | T06 | `[x]` |
+| T09 | IPC チャンネル定義・ハンドラー登録 (`src/main/index.ts`) | T07, T08 | `[x]` |
 
 ### T06 詳細
 ```typescript
@@ -257,8 +257,8 @@ T29 → T16（統計表示に必要）
 
 | Phase | 完了 / 合計 |
 |-------|-------------|
-| 0 プロジェクト初期設定 | 0 / 5 |
-| 1 共通基盤 | 0 / 4 |
+| 0 プロジェクト初期設定 | 5 / 5 |
+| 1 共通基盤 | 4 / 4 |
 | 2 メインウィンドウ | 0 / 7 |
 | 3 メニューバー | 0 / 4 |
 | 4 設定ウィンドウ | 0 / 5 |
