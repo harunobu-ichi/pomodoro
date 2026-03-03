@@ -1,26 +1,6 @@
 import { useState, useEffect } from 'react'
-import type { TimerState, Settings, Stats, TimerMode } from '../../shared/types'
-
-// MM:SS 形式にフォーマット
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, '0')
-  const s = (seconds % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
-}
-
-// モードごとの総秒数
-function getTotalSeconds(mode: TimerMode, settings: Settings): number {
-  switch (mode) {
-    case 'focus':
-      return settings.focusDuration * 60
-    case 'short-break':
-      return settings.shortBreakDuration * 60
-    case 'long-break':
-      return settings.longBreakDuration * 60
-  }
-}
+import type { TimerState, Settings, TimerMode } from '../../shared/types'
+import { formatTime, getTotalSeconds } from '../../shared/utils'
 
 // フェーズラベル（セッション情報付き）
 function getPhaseLabel(mode: TimerMode, session: number, totalSessions: number): string {
@@ -37,21 +17,17 @@ function getPhaseLabel(mode: TimerMode, session: number, totalSessions: number):
 function App(): JSX.Element {
   const [timerState, setTimerState] = useState<TimerState | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
-  const [, setStats] = useState<Stats | null>(null)
 
   useEffect(() => {
     window.api.timerGetState().then(setTimerState)
     window.api.settingsGet().then(setSettings)
-    window.api.statsGet().then(setStats)
 
     const unsubTimer = window.api.onTimerStateUpdated(setTimerState)
     const unsubSettings = window.api.onSettingsUpdated(setSettings)
-    const unsubStats = window.api.onStatsUpdated(setStats)
 
     return () => {
       unsubTimer()
       unsubSettings()
-      unsubStats()
     }
   }, [])
 
