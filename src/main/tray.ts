@@ -37,7 +37,7 @@ function createTrayPopup(): BrowserWindow {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     popup.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/tray-popup/index.html`)
   } else {
-    popup.loadFile(join(__dirname, '../renderer/tray_popup.html'))
+    popup.loadFile(join(__dirname, '../renderer/tray-popup/index.html'))
   }
 
   // フォーカスを失ったら非表示
