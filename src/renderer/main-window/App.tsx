@@ -1,31 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import type { TimerState, Settings, Stats, TimerMode } from '../../shared/types'
+import { formatTime, getTotalSeconds, formatDateKey, formatWeekKey } from '../../shared/utils'
 import { playSound, playTick } from '../sound'
 
 // SVGサークルの半径と円周（r=90）
 const RADIUS = 90
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS // ≈ 565.49
-
-// MM:SS 形式にフォーマット
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, '0')
-  const s = (seconds % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
-}
-
-// モードごとの総秒数
-function getTotalSeconds(mode: TimerMode, settings: Settings): number {
-  switch (mode) {
-    case 'focus':
-      return settings.focusDuration * 60
-    case 'short-break':
-      return settings.shortBreakDuration * 60
-    case 'long-break':
-      return settings.longBreakDuration * 60
-  }
-}
 
 // フェーズラベル
 function getPhaseLabel(mode: TimerMode): string {
@@ -39,32 +19,12 @@ function getPhaseLabel(mode: TimerMode): string {
   }
 }
 
-// ISO 週キー（'YYYY-WW'）
-function getWeekKey(date: Date): string {
-  const tmp = new Date(date)
-  tmp.setHours(0, 0, 0, 0)
-  tmp.setDate(tmp.getDate() + 3 - ((tmp.getDay() + 6) % 7))
-  const week1 = new Date(tmp.getFullYear(), 0, 4)
-  const weekNum =
-    1 +
-    Math.round(((tmp.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7)
-  return `${tmp.getFullYear()}-${String(weekNum).padStart(2, '0')}`
-}
-
-// 今日の日付キー（'YYYY-MM-DD'）
-function getDateKey(date: Date): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
 // 今週のセッション合計（dailySessions から集計）
 function getWeekSessions(stats: Stats): number {
-  const thisWeek = getWeekKey(new Date())
+  const thisWeek = formatWeekKey(new Date())
   return Object.entries(stats.dailySessions).reduce((total, [key, count]) => {
     // 'YYYY-MM-DD' をローカル日付として解釈するためT00:00:00を付加
-    return getWeekKey(new Date(key + 'T00:00:00')) === thisWeek ? total + count : total
+    return formatWeekKey(new Date(key + 'T00:00:00')) === thisWeek ? total + count : total
   }, 0)
 }
 
@@ -157,7 +117,7 @@ function App(): JSX.Element {
   const phaseColor = isFocus ? '#e05a2b' : '#2b7ae0'
   const glowColor = isFocus ? 'rgba(224,90,43,0.2)' : 'rgba(43,122,224,0.2)'
 
-  const todaySessions = stats ? (stats.dailySessions[getDateKey(new Date())] ?? 0) : 0
+  const todaySessions = stats ? (stats.dailySessions[formatDateKey(new Date())] ?? 0) : 0
   const weekSessions = stats ? getWeekSessions(stats) : 0
   const todayTotal = formatTodayTotal(todaySessions, settings.focusDuration)
 
