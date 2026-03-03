@@ -1,6 +1,5 @@
 // preload APIの型定義
 
-import { ElectronAPI } from '@electron-toolkit/preload'
 import type { TimerState, Settings, Stats, TimerMode } from '../shared/types'
 
 interface Api {
@@ -37,7 +36,6 @@ interface Api {
 
 declare global {
   interface Window {
-    electron: ElectronAPI
     api: Api
   }
 }
