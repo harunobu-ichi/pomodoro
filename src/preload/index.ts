@@ -45,6 +45,12 @@ const api = {
     ipcRenderer.on('stats:updated', handler)
     return () => ipcRenderer.removeListener('stats:updated', handler)
   },
+  // T26: サウンド再生指示（メイン → レンダラー）
+  onSoundPlay: (callback: (mode: string) => void): (() => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, mode: string): void => callback(mode)
+    ipcRenderer.on('sound:play', handler)
+    return () => ipcRenderer.removeListener('sound:play', handler)
+  },
 }
 
 if (process.contextIsolated) {
