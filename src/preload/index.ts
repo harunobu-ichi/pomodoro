@@ -1,7 +1,6 @@
 // preload: レンダラーにIPC APIを公開する
 
 import { contextBridge, ipcRenderer } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
 
 const api = {
   // タイマー操作
@@ -55,14 +54,11 @@ const api = {
 
 if (process.contextIsolated) {
   try {
-    contextBridge.exposeInMainWorld('electron', electronAPI)
     contextBridge.exposeInMainWorld('api', api)
   } catch (error) {
     console.error(error)
   }
 } else {
-  // @ts-ignore: contextIsolation無効時のフォールバック
-  window.electron = electronAPI
   // @ts-ignore: contextIsolation無効時のフォールバック
   window.api = api
 }
