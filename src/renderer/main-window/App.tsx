@@ -155,7 +155,7 @@ function App(): JSX.Element {
   const isFocus = mode === 'focus'
   // フェーズカラー：作業=accent、休憩=break
   const phaseColor = isFocus ? '#e05a2b' : '#2b7ae0'
-  const glowColor = isFocus ? 'rgba(224,90,43,0.3)' : 'rgba(43,122,224,0.3)'
+  const glowColor = isFocus ? 'rgba(224,90,43,0.2)' : 'rgba(43,122,224,0.2)'
 
   const todaySessions = stats ? (stats.dailySessions[getDateKey(new Date())] ?? 0) : 0
   const weekSessions = stats ? getWeekSessions(stats) : 0
@@ -180,7 +180,7 @@ function App(): JSX.Element {
   return (
     <div className="flex h-screen select-none flex-col overflow-hidden bg-surface">
       {/* モードタブ（T11） */}
-      <div className="px-6 pt-6 pb-4">
+      <div className="px-6 pt-7 pb-4">
         <div className="flex gap-1 rounded-lg bg-bg p-1">
           {MODE_TABS.map(({ key, label }) => (
             <button
@@ -200,7 +200,7 @@ function App(): JSX.Element {
       </div>
 
       {/* メインコンテンツ（T12〜T15） */}
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6">
         {/* SVGサークルプログレスバー（T12） */}
         <div className="relative" style={{ width: 200, height: 200 }}>
           <svg
@@ -323,7 +323,7 @@ function App(): JSX.Element {
                           background: 'transparent',
                           border: `1.5px solid ${phaseColor}`,
                           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                          ['--dot-pulse-color' as any]: `${phaseColor}66`,
+                          ['--dot-pulse-color' as any]: `${phaseColor}33`,
                           animation: 'dot-pulse 1.5s ease-in-out infinite',
                         }
                       : { background: '#2a2a2a' }

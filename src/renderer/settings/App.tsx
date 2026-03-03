@@ -13,7 +13,7 @@ const TABS: { key: Tab; label: string }[] = [
 
 // ── 共通コンポーネント
 
-// Stepper: −/＋ で数値を増減するコンポーネント（T22）
+// Stepper: −/＋ で数値を増減するコンポーネント（T22 + T33 キーボード入力対応）
 interface StepperProps {
   value: number
   min: number
@@ -24,6 +24,37 @@ interface StepperProps {
 }
 
 function Stepper({ value, min, max, step = 1, unit, onChange }: StepperProps): JSX.Element {
+  // T33: キーボード入力用の一時的な文字列状態
+  const [inputValue, setInputValue] = useState(String(value))
+
+  // ボタン操作などで外部から value が変わった場合に同期（T33）
+  useEffect(() => {
+    setInputValue(String(value))
+  }, [value])
+
+  // ブラー時に min/max でクランプして確定（T33）
+  const handleBlur = (): void => {
+    const parsed = parseInt(inputValue, 10)
+    if (isNaN(parsed)) {
+      // 無効値 → 直前の有効値に戻す
+      setInputValue(String(value))
+    } else {
+      const clamped = Math.min(max, Math.max(min, parsed))
+      onChange(clamped)
+      setInputValue(String(clamped))
+    }
+  }
+
+  // Enter キーでブラーと同等の確定処理（T33）
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (e.key === 'Enter') {
+      e.currentTarget.blur()
+    } else if (e.key === 'Escape') {
+      setInputValue(String(value))
+      e.currentTarget.blur()
+    }
+  }
+
   return (
     <div className="flex items-center overflow-hidden rounded-[7px] border border-border">
       <button
@@ -33,9 +64,16 @@ function Stepper({ value, min, max, step = 1, unit, onChange }: StepperProps): J
       >
         −
       </button>
-      <div className="w-[38px] border-x border-border bg-bg py-1.5 text-center font-mono text-[13px] text-text-base">
-        {value}
-      </div>
+      {/* T33: div → input type="number" に変更してキーボード入力を受け付ける */}
+      <input
+        type="number"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onFocus={(e) => e.target.select()}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        className="w-[38px] border-x border-border bg-bg py-1.5 text-center font-mono text-[13px] text-text-base outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
       <div className="flex h-[30px] items-center bg-bg px-2 text-[10px] text-muted">{unit}</div>
       <button
         onClick={() => onChange(Math.min(max, value + step))}
