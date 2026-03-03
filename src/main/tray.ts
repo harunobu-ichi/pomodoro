@@ -66,7 +66,7 @@ export function initTray(): void {
   icon.setTemplateImage(true)
 
   tray = new Tray(icon)
-  tray.setTitle('🍅')
+  tray.setTitle('')
   tray.setToolTip('Pomodoro')
 
   trayPopup = createTrayPopup()
@@ -96,10 +96,7 @@ export function updateTrayTitle(state: TimerState): void {
   if (!tray) return
 
   const time = formatTime(state.remaining)
-
-  // 動作中はインジケーター（●）を追加
-  const indicator = state.status === 'running' ? ' ●' : ''
-  tray.setTitle(`🍅 ${time}${indicator}`)
+  tray.setTitle(time)
 }
 
 // trayPopup への参照を返す（index.ts でブロードキャスト用に使用）
