@@ -335,7 +335,7 @@ function App(): JSX.Element {
       </div>
 
       {/* 統計セクション（T16） */}
-      <div className="px-6 pb-6">
+      <div className="px-6 pb-6 pt-4">
         <div className="mb-4 border-t border-border" />
         <div className="flex overflow-hidden rounded-lg" style={{ gap: 1, background: '#2a2a2a' }}>
           <div className="flex flex-1 flex-col items-center bg-bg py-2.5">
