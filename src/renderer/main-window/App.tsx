@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { TimerState, Settings, Stats, TimerMode } from '../../shared/types'
+import { playSound, playTick } from '../sound'
 
 // SVGサークルの半径と円周（r=90）
 const RADIUS = 90
@@ -86,6 +87,14 @@ function App(): JSX.Element {
   const [timerState, setTimerState] = useState<TimerState | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
   const [stats, setStats] = useState<Stats | null>(null)
+  // ティック音用: 直前の remaining を追跡
+  const prevRemainingRef = useRef<number | null>(null)
+  // 設定への最新参照（onSoundPlay コールバック内で使用）
+  const settingsRef = useRef<Settings | null>(null)
+
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
 
   useEffect(() => {
     // 初期データを並列取得
@@ -98,12 +107,36 @@ function App(): JSX.Element {
     const unsubSettings = window.api.onSettingsUpdated(setSettings)
     const unsubStats = window.api.onStatsUpdated(setStats)
 
+    // T26: セッション完了音の再生（メインプロセスから受け取る）
+    const unsubSound = window.api.onSoundPlay((completedMode) => {
+      const s = settingsRef.current
+      if (!s?.sound.enabled) return
+      const soundType = completedMode === 'focus' ? s.sound.workEndSound : s.sound.breakEndSound
+      playSound(soundType, s.sound.volume)
+    })
+
     return () => {
       unsubTimer()
       unsubSettings()
       unsubStats()
+      unsubSound()
     }
   }, [])
+
+  // T27: ティック音（タイマー running 中、毎秒 remaining が変化したとき）
+  useEffect(() => {
+    if (!timerState || !settings) return
+    if (
+      timerState.status === 'running' &&
+      settings.sound.enabled &&
+      settings.sound.tickEnabled &&
+      prevRemainingRef.current !== null &&
+      prevRemainingRef.current !== timerState.remaining
+    ) {
+      playTick(settings.sound.volume)
+    }
+    prevRemainingRef.current = timerState.remaining
+  }, [timerState, settings])
 
   // 初期データ待機中
   if (!timerState || !settings) {
