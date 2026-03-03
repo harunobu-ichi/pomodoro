@@ -24,8 +24,8 @@
 }
 
 @keyframes dot-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--dot-pulse-color, rgba(224, 90, 43, 0.4)); }
-  50% { box-shadow: 0 0 0 4px transparent; }
+  0%, 100% { box-shadow: 0 0 0 0 var(--dot-pulse-color, rgba(224, 90, 43, 0.2)); }
+  50% { box-shadow: 0 0 0 4px var(--dot-pulse-color, rgba(224, 90, 43, 0.2)); }
 }
 
 @theme {

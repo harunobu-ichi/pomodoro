@@ -195,7 +195,7 @@ function App(): JSX.Element {
                         background: 'transparent',
                         border: `1.5px solid ${phaseColor}`,
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        ['--dot-pulse-color' as any]: `${phaseColor}66`,
+                        ['--dot-pulse-color' as any]: `${phaseColor}33`,
                         animation: 'dot-pulse 1.5s ease-in-out infinite',
                       }
                     : { background: '#2a2a2a' }
