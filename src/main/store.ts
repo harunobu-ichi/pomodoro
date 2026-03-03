@@ -2,6 +2,7 @@
 
 import Store from 'electron-store'
 import type { Settings, Stats } from '../shared/types'
+import { formatDateKey, formatWeekKey } from '../shared/utils'
 
 interface StoreSchema {
   settings: Settings
@@ -130,24 +131,4 @@ export function recordCompletedSession(durationMinutes: number): void {
   stats.weeklyMinutes[weekKey] = (stats.weeklyMinutes[weekKey] ?? 0) + durationMinutes
 
   store.set('stats', stats)
-}
-
-function formatDateKey(date: Date): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-// ISO週番号を計算して 'YYYY-WW' 形式で返す
-function formatWeekKey(date: Date): string {
-  const tmp = new Date(date)
-  // ISO週: 月曜始まりで木曜を含む週が第1週
-  tmp.setHours(0, 0, 0, 0)
-  tmp.setDate(tmp.getDate() + 3 - ((tmp.getDay() + 6) % 7))
-  const week1 = new Date(tmp.getFullYear(), 0, 4)
-  const weekNum =
-    1 +
-    Math.round(((tmp.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7)
-  return `${tmp.getFullYear()}-${String(weekNum).padStart(2, '0')}`
 }

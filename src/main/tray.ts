@@ -4,18 +4,10 @@ import { app, BrowserWindow, Tray, nativeImage } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import type { TimerState } from '../shared/types'
+import { formatTime } from '../shared/utils'
 
 let tray: Tray | null = null
 let trayPopup: BrowserWindow | null = null
-
-// 秒数を MM:SS 形式にフォーマット
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, '0')
-  const s = (seconds % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
-}
 
 // T18: Dock 非表示
 function hideDock(): void {
@@ -97,9 +89,4 @@ export function updateTrayTitle(state: TimerState): void {
 
   const time = formatTime(state.remaining)
   tray.setTitle(time)
-}
-
-// trayPopup への参照を返す（index.ts でブロードキャスト用に使用）
-export function getTrayPopup(): BrowserWindow | null {
-  return trayPopup
 }

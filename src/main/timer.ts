@@ -1,7 +1,7 @@
 // setIntervalベースのタイマーロジック
 // タイマー状態はメインプロセスで一元管理し、変更時にコールバックで通知する
 
-import type { TimerMode, TimerState } from '../shared/types'
+import type { TimerMode, TimerState, Settings } from '../shared/types'
 import { getSettings, recordCompletedSession } from './store'
 
 type OnStateChanged = (state: TimerState) => void
@@ -67,10 +67,10 @@ export class PomodoroTimer {
 
   skip(): void {
     this.clearInterval()
-    this.advance()
+    const settings = getSettings()
+    this.advance(settings)
     this.emit()
 
-    const settings = getSettings()
     if (settings.autoStart) {
       this.state.status = 'running'
       this.startInterval()
@@ -86,7 +86,7 @@ export class PomodoroTimer {
       ...this.state,
       mode,
       status: 'idle',
-      remaining: this.getDurationForMode(mode) * 60,
+      remaining: this.getDurationForMode(mode, settings) * 60,
       totalSessions: settings.sessionsUntilLongBreak,
     }
     this.emit()
@@ -97,7 +97,7 @@ export class PomodoroTimer {
     const settings = getSettings()
     this.state.totalSessions = settings.sessionsUntilLongBreak
     if (this.state.status === 'idle') {
-      this.state.remaining = this.getDurationForMode(this.state.mode) * 60
+      this.state.remaining = this.getDurationForMode(this.state.mode, settings) * 60
       this.emit()
     }
   }
@@ -126,17 +126,16 @@ export class PomodoroTimer {
 
   private handleSessionComplete(): void {
     const completedMode = this.state.mode
+    const settings = getSettings()
 
     // 作業セッション完了時のみ統計を記録
     if (completedMode === 'focus') {
-      const settings = getSettings()
       recordCompletedSession(settings.focusDuration)
     }
 
     this.onSessionCompleted(completedMode)
-    this.advance()
+    this.advance(settings)
 
-    const settings = getSettings()
     if (settings.autoStart) {
       this.state.status = 'running'
       this.startInterval()
@@ -146,9 +145,7 @@ export class PomodoroTimer {
   }
 
   // 次のモード・セッション番号に遷移する
-  private advance(): void {
-    const settings = getSettings()
-
+  private advance(settings: Settings): void {
     if (this.state.mode === 'focus') {
       // 作業 → 休憩（セッション数に応じて長い/短い休憩を選択）
       if (this.state.session >= settings.sessionsUntilLongBreak) {
@@ -167,12 +164,11 @@ export class PomodoroTimer {
     }
 
     this.state.status = 'idle'
-    this.state.remaining = this.getDurationForMode(this.state.mode) * 60
+    this.state.remaining = this.getDurationForMode(this.state.mode, settings) * 60
     this.state.totalSessions = settings.sessionsUntilLongBreak
   }
 
-  private getDurationForMode(mode: TimerMode): number {
-    const settings = getSettings()
+  private getDurationForMode(mode: TimerMode, settings: Settings): number {
     switch (mode) {
       case 'focus':
         return settings.focusDuration
