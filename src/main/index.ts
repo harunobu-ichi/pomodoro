@@ -1,6 +1,6 @@
 // メインプロセスエントリ: ウィンドウ管理・IPCハンドラー登録
 
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell, Notification } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { PomodoroTimer } from './timer'
@@ -35,10 +35,30 @@ function broadcastTimerState(state: TimerState): void {
 
 const timer = new PomodoroTimer(
   (state) => broadcastTimerState(state),
-  () => {
+  (completedMode) => {
     // 統計をブロードキャスト（セッション完了時）
     broadcastStats()
-    // デスクトップ通知はT28（Phase 5）で実装
+
+    // T28: macOS デスクトップ通知
+    const settings = getSettings()
+    if (settings.notification.enabled && Notification.isSupported()) {
+      const notif = new Notification({
+        title: completedMode === 'focus' ? 'お疲れ様です！' : '休憩終了！',
+        body:
+          completedMode === 'focus'
+            ? '集中セッションが完了しました。休憩を取りましょう。'
+            : '次の作業セッションを始めましょう。',
+      })
+      notif.show()
+    }
+
+    // T26: サウンド再生をレンダラーへ指示
+    const windows = BrowserWindow.getAllWindows()
+    for (const win of windows) {
+      if (!win.isDestroyed()) {
+        win.webContents.send('sound:play', completedMode)
+      }
+    }
   }
 )
 
@@ -48,6 +68,8 @@ function createMainWindow(): void {
     height: 520,
     show: false,
     resizable: false,
+    minimizable: false,
+    fullscreenable: false,
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -91,6 +113,8 @@ function createSettingsWindow(): void {
     height: 480,
     show: false,
     resizable: false,
+    minimizable: false,
+    fullscreenable: false,
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
