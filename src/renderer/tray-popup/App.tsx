@@ -1,27 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import type { TimerState, Settings, Stats, TimerMode } from '../../shared/types'
+import type { TimerState, Settings, TimerMode } from '../../shared/types'
+import { formatTime, getTotalSeconds } from '../../shared/utils'
 import { playSound } from '../sound'
-
-// MM:SS 形式にフォーマット
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, '0')
-  const s = (seconds % 60).toString().padStart(2, '0')
-  return `${m}:${s}`
-}
-
-// モードごとの総秒数
-function getTotalSeconds(mode: TimerMode, settings: Settings): number {
-  switch (mode) {
-    case 'focus':
-      return settings.focusDuration * 60
-    case 'short-break':
-      return settings.shortBreakDuration * 60
-    case 'long-break':
-      return settings.longBreakDuration * 60
-  }
-}
 
 // フェーズラベル（セッション情報付き）
 function getPhaseLabel(mode: TimerMode, session: number, totalSessions: number): string {
@@ -38,7 +18,6 @@ function getPhaseLabel(mode: TimerMode, session: number, totalSessions: number):
 function App(): JSX.Element {
   const [timerState, setTimerState] = useState<TimerState | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
-  const [, setStats] = useState<Stats | null>(null)
   // サウンド再生コールバック内で最新の設定を参照するための ref
   const settingsRef = useRef<Settings | null>(null)
 
@@ -49,11 +28,9 @@ function App(): JSX.Element {
   useEffect(() => {
     window.api.timerGetState().then(setTimerState)
     window.api.settingsGet().then(setSettings)
-    window.api.statsGet().then(setStats)
 
     const unsubTimer = window.api.onTimerStateUpdated(setTimerState)
     const unsubSettings = window.api.onSettingsUpdated(setSettings)
-    const unsubStats = window.api.onStatsUpdated(setStats)
 
     // セッション完了音の再生（trayPopup は常駐しているためここで一元管理）
     const unsubSound = window.api.onSoundPlay((completedMode) => {
@@ -66,7 +43,6 @@ function App(): JSX.Element {
     return () => {
       unsubTimer()
       unsubSettings()
-      unsubStats()
       unsubSound()
     }
   }, [])
