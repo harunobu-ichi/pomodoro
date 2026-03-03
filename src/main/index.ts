@@ -90,7 +90,7 @@ function createMainWindow(): void {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/main-window/index.html`)
   } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/main_window.html'))
+    mainWindow.loadFile(join(__dirname, '../renderer/main-window/index.html'))
   }
 }
 
@@ -127,7 +127,7 @@ function createSettingsWindow(): void {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     settingsWindow.loadURL(`${process.env['ELECTRON_RENDERER_URL']}/settings/index.html`)
   } else {
-    settingsWindow.loadFile(join(__dirname, '../renderer/settings.html'))
+    settingsWindow.loadFile(join(__dirname, '../renderer/settings/index.html'))
   }
 }
 
