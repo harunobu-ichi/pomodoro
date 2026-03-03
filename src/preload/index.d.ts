@@ -24,6 +24,9 @@ interface Api {
   openSettings: () => Promise<void>
   openMain: () => Promise<void>
 
+  // アプリ終了
+  appQuit: () => Promise<void>
+
   // イベントリスナー
   onTimerStateUpdated: (callback: (state: TimerState) => void) => () => void
   onSettingsUpdated: (callback: (settings: Settings) => void) => () => void
