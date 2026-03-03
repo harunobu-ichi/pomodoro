@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { TimerState, Settings, TimerMode } from '../../shared/types'
 import { formatTime, getTotalSeconds } from '../../shared/utils'
+import { playSound } from '../sound'
 
 // フェーズラベル（セッション情報付き）
 function getPhaseLabel(mode: TimerMode, session: number, totalSessions: number): string {
@@ -17,6 +18,12 @@ function getPhaseLabel(mode: TimerMode, session: number, totalSessions: number):
 function App(): JSX.Element {
   const [timerState, setTimerState] = useState<TimerState | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
+  // サウンド再生コールバック内で最新の設定を参照するための ref
+  const settingsRef = useRef<Settings | null>(null)
+
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
 
   useEffect(() => {
     window.api.timerGetState().then(setTimerState)
@@ -25,9 +32,18 @@ function App(): JSX.Element {
     const unsubTimer = window.api.onTimerStateUpdated(setTimerState)
     const unsubSettings = window.api.onSettingsUpdated(setSettings)
 
+    // セッション完了音の再生（trayPopup は常駐しているためここで一元管理）
+    const unsubSound = window.api.onSoundPlay((completedMode) => {
+      const s = settingsRef.current
+      if (!s?.sound.enabled) return
+      const soundType = completedMode === 'focus' ? s.sound.workEndSound : s.sound.breakEndSound
+      playSound(soundType, s.sound.volume)
+    })
+
     return () => {
       unsubTimer()
       unsubSettings()
+      unsubSound()
     }
   }, [])
 
