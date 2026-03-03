@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { TimerState, Settings, Stats, TimerMode } from '../../shared/types'
+import { playSound } from '../sound'
 
 // MM:SS 形式にフォーマット
 function formatTime(seconds: number): string {
@@ -38,6 +39,12 @@ function App(): JSX.Element {
   const [timerState, setTimerState] = useState<TimerState | null>(null)
   const [settings, setSettings] = useState<Settings | null>(null)
   const [, setStats] = useState<Stats | null>(null)
+  // サウンド再生コールバック内で最新の設定を参照するための ref
+  const settingsRef = useRef<Settings | null>(null)
+
+  useEffect(() => {
+    settingsRef.current = settings
+  }, [settings])
 
   useEffect(() => {
     window.api.timerGetState().then(setTimerState)
@@ -48,10 +55,19 @@ function App(): JSX.Element {
     const unsubSettings = window.api.onSettingsUpdated(setSettings)
     const unsubStats = window.api.onStatsUpdated(setStats)
 
+    // セッション完了音の再生（trayPopup は常駐しているためここで一元管理）
+    const unsubSound = window.api.onSoundPlay((completedMode) => {
+      const s = settingsRef.current
+      if (!s?.sound.enabled) return
+      const soundType = completedMode === 'focus' ? s.sound.workEndSound : s.sound.breakEndSound
+      playSound(soundType, s.sound.volume)
+    })
+
     return () => {
       unsubTimer()
       unsubSettings()
       unsubStats()
+      unsubSound()
     }
   }, [])
 

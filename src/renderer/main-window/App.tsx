@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import type { TimerState, Settings, Stats, TimerMode } from '../../shared/types'
-import { playSound, playTick } from '../sound'
+import { playTick } from '../sound'
 
 // SVGサークルの半径と円周（r=90）
 const RADIUS = 90
@@ -89,12 +89,6 @@ function App(): JSX.Element {
   const [stats, setStats] = useState<Stats | null>(null)
   // ティック音用: 直前の remaining を追跡
   const prevRemainingRef = useRef<number | null>(null)
-  // 設定への最新参照（onSoundPlay コールバック内で使用）
-  const settingsRef = useRef<Settings | null>(null)
-
-  useEffect(() => {
-    settingsRef.current = settings
-  }, [settings])
 
   useEffect(() => {
     // 初期データを並列取得
@@ -107,19 +101,10 @@ function App(): JSX.Element {
     const unsubSettings = window.api.onSettingsUpdated(setSettings)
     const unsubStats = window.api.onStatsUpdated(setStats)
 
-    // T26: セッション完了音の再生（メインプロセスから受け取る）
-    const unsubSound = window.api.onSoundPlay((completedMode) => {
-      const s = settingsRef.current
-      if (!s?.sound.enabled) return
-      const soundType = completedMode === 'focus' ? s.sound.workEndSound : s.sound.breakEndSound
-      playSound(soundType, s.sound.volume)
-    })
-
     return () => {
       unsubTimer()
       unsubSettings()
       unsubStats()
-      unsubSound()
     }
   }, [])
 
