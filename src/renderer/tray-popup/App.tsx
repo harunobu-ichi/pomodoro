@@ -202,26 +202,48 @@ function App(): JSX.Element {
 
       {/* フッター */}
       <div className="flex items-center justify-between">
-        <button
-          onClick={() => window.api.openSettings()}
-          className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-muted transition-all hover:text-text-base"
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => window.api.openSettings()}
+            className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-muted transition-all hover:text-text-base"
           >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
-            <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
-          </svg>
-          設定
-        </button>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
+            </svg>
+            設定
+          </button>
+          <button
+            onClick={() => window.api.openMain()}
+            className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-muted transition-all hover:text-text-base"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            メインを開く
+          </button>
+        </div>
         <button
           onClick={() => window.api.appQuit()}
           className="cursor-pointer font-mono text-[11px] text-muted transition-all hover:text-text-base"
