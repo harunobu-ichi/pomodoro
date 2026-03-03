@@ -5,6 +5,7 @@ import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { PomodoroTimer } from './timer'
 import { getSettings, saveSettings, validateSettings, getStats } from './store'
+import { initTray, updateTrayTitle } from './tray'
 import type { TimerState, TimerMode } from '../shared/types'
 
 let mainWindow: BrowserWindow | null = null
@@ -28,7 +29,8 @@ function broadcastTimerState(state: TimerState): void {
       win.webContents.send('timer:state-updated', state)
     }
   }
-  // メニューバーのタイトル更新（tray.tsで実装予定）
+  // T17: メニューバータイトルを更新
+  updateTrayTitle(state)
 }
 
 const timer = new PomodoroTimer(
@@ -195,10 +197,17 @@ function registerIpcHandlers(): void {
       createMainWindow()
     }
   })
+
+  // アプリ終了
+  ipcMain.handle('app:quit', () => {
+    app.quit()
+  })
 }
 
 app.whenReady().then(() => {
   registerIpcHandlers()
+  // T17/T18: Tray 初期化（Dock 非表示も内包）
+  initTray()
   createMainWindow()
 
   app.on('activate', () => {
