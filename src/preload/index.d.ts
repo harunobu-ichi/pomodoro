@@ -31,6 +31,8 @@ interface Api {
   onTimerStateUpdated: (callback: (state: TimerState) => void) => () => void
   onSettingsUpdated: (callback: (settings: Settings) => void) => () => void
   onStatsUpdated: (callback: (stats: Stats) => void) => () => void
+  // T26: サウンド再生指示（メイン → レンダラー）
+  onSoundPlay: (callback: (mode: string) => void) => () => void
 }
 
 declare global {
