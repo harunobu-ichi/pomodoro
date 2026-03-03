@@ -11,24 +11,21 @@ import type { TimerState, TimerMode } from '../shared/types'
 let mainWindow: BrowserWindow | null = null
 let settingsWindow: BrowserWindow | null = null
 
-// タイマー状態を全ウィンドウへブロードキャスト
-function broadcastStats(): void {
-  const stats = getStats()
-  const windows = BrowserWindow.getAllWindows()
-  for (const win of windows) {
+// 全ウィンドウへブロードキャスト
+function broadcast(channel: string, payload: unknown): void {
+  for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) {
-      win.webContents.send('stats:updated', stats)
+      win.webContents.send(channel, payload)
     }
   }
 }
 
+function broadcastStats(): void {
+  broadcast('stats:updated', getStats())
+}
+
 function broadcastTimerState(state: TimerState): void {
-  const windows = BrowserWindow.getAllWindows()
-  for (const win of windows) {
-    if (!win.isDestroyed()) {
-      win.webContents.send('timer:state-updated', state)
-    }
-  }
+  broadcast('timer:state-updated', state)
   // T17: メニューバータイトルを更新
   updateTrayTitle(state)
 }
@@ -53,12 +50,7 @@ const timer = new PomodoroTimer(
     }
 
     // T26: サウンド再生をレンダラーへ指示
-    const windows = BrowserWindow.getAllWindows()
-    for (const win of windows) {
-      if (!win.isDestroyed()) {
-        win.webContents.send('sound:play', completedMode)
-      }
-    }
+    broadcast('sound:play', completedMode)
   }
 )
 
@@ -199,13 +191,8 @@ function registerIpcHandlers(): void {
     saveSettings(validated)
     timer.applySettings()
     // 設定変更を全ウィンドウへ通知
-    const windows = BrowserWindow.getAllWindows()
-    for (const win of windows) {
-      if (!win.isDestroyed()) {
-        win.webContents.send('settings:updated', getSettings())
-      }
-    }
-    return getSettings()
+    broadcast('settings:updated', validated)
+    return validated
   })
 
   // ウィンドウ操作
