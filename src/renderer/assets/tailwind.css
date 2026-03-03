@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/* 音量スライダーのスタイル（T23） */
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e8e4dc;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.volume-slider:disabled {
+  cursor: not-allowed;
+}
+
 @keyframes dot-pulse {
   0%, 100% { box-shadow: 0 0 0 0 var(--dot-pulse-color, rgba(224, 90, 43, 0.4)); }
   50% { box-shadow: 0 0 0 4px transparent; }
